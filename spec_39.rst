@@ -29,6 +29,8 @@ Related Standards
 - :doc:`spec_14`
 - :doc:`spec_15`
 - :doc:`spec_38`
+- :doc:`spec_42`
+- :doc:`spec_53`
 
 Background
 **********
@@ -48,6 +50,14 @@ are passed to the IMP exactly as specified by the user.
 RFC 15 refers to the signed jobspec as *J*.  The content of *J* is thus fully
 specified by this document and RFC 14.
 
+The Flux message protocol (RFC 53) also uses the Flux Security Signature.
+Each message is signed so that the receiver can authenticate the sender and
+detect changes made by brokers on the route.  A message is verified once, by
+one receiver, soon after it is sent.  A job request can be pending for *days*
+and can be verified by several parties on the same host.  Thus each signature
+has a *class* that identifies its purpose and sets the properties that a
+verifier can rely on.
+
 Goals
 *****
 
@@ -60,6 +70,9 @@ Goals
 - The signature MUST be a UTF-8 string that does not contain NUL characters.
 
 - The signature SHOULD support a configurable time-to-live.
+
+- A signature created for one purpose MUST NOT be usable as a signature
+  created for another purpose.
 
 Implementation
 **************
@@ -87,7 +100,8 @@ The header and payload SHALL be encoded in the
 The header SHALL contain the following keys:
 
 version (integer)
-  The Flux Security Signature version (currently must be set to 1).
+  The Flux Security Signature version, which SHALL be 1 or 2.  See
+  `Signature Classes`_.
 
 mechanism (string)
   The mechanism used to create signature component.
@@ -95,7 +109,47 @@ mechanism (string)
 userid (integer)
   The claimed userid.
 
+class (string)
+  The purpose for which the signature was created.  This key is REQUIRED if
+  *version* is 2, and SHALL NOT be present if *version* is 1.  See
+  `Signature Classes`_.
+
 Mechanism-specific keys MAY also be included in the header.
+
+A verifier SHALL reject a signature whose *version* it does not support.
+
+Signature Classes
+*****************
+
+The verifier SHALL specify the expected class.  It SHALL reject a signature
+whose class is different or unknown.
+
+The following classes are defined:
+
+jobspec
+  A signed job request (RFC 14).  The time-to-live SHALL be the
+  site-configured maximum.  Verification SHALL NOT fail only because the
+  mechanism reports a replayed or expired credential.
+
+message
+  A signed message (RFC 53).  The time-to-live SHALL be that of the mechanism
+  credential.  The signer SHOULD NOT set it above the mechanism default.
+  Verification SHALL fail if the mechanism reports a replayed or expired
+  credential.
+
+A version 1 signature SHALL be treated as the jobspec class.  This includes
+signatures that other protocols, such as RFC 42, created before classes were
+defined.  To get the properties of another class, such a protocol must change
+to use that class.
+
+Until older verifiers are no longer deployed, a signer that creates a
+jobspec class signature SHOULD set *version* to 1 and omit the *class* key.
+
+.. note::
+  An older verifier rejects a version 2 signature as an unsupported version.
+  Thus it cannot verify a signature of a newer class as a job request.  The
+  class is in the signed header, so it cannot be changed without invalidating
+  the signature.
 
 Mechanisms
 **********
@@ -130,8 +184,10 @@ Signing SHALL consist of the following steps:
 Verification SHALL consist of the following steps:
 
 #. Decode the MUNGE credential with ``munge_decode(3)`` to obtain the MUNGE
-   payload and the MUNGE-authenticated userid.  Return values of EMUNGE_SUCCESS,
-   EMUNGE_CRED_REPLAYED, or EMUNGE_CRED_EXPIRED SHALL be treated as success.
+   payload and the MUNGE-authenticated userid.  A return value of
+   EMUNGE_SUCCESS SHALL be treated as success.  EMUNGE_CRED_REPLAYED and
+   EMUNGE_CRED_EXPIRED SHALL be treated as success only if the signature class
+   so provides, as described in `Signature Classes`_.
 
 #. Re-compute the 32 byte SHA-256 hash digest over HEADER.PAYLOAD
 
@@ -141,19 +197,19 @@ Verification SHALL consist of the following steps:
 
 #. Check that the MUNGE-authenticated userid matches the header *userid* field.
 
-#. Call ``munge_ctx_get(3)`` on MUNGE_OPT_ENCODE_TIME to obtain the wall clock
-   time that the credential was encoded.
-
-#. Check that the time elapsed since the credential was encoded does not
-   exceed the configured site time-to-live.
+#. For the jobspec class, call ``munge_ctx_get(3)`` on MUNGE_OPT_ENCODE_TIME
+   to obtain the wall clock time that the credential was encoded, and check
+   that the time elapsed since then does not exceed the site-configured
+   time-to-live.
 
 .. note::
-  MUNGE imposes a short time-to-live on its credentials, but since
-  Flux job requests may be pending for *days*, expired credential errors
-  from MUNGE are ignored and a site configured time-to-live is imposed instead.
-  Similarly, MUNGE detects replay attacks by only allowing a credential to be
-  decoded once per host, but since Flux job requests may need to be verified
-  by multiple parties on the same node, replay errors from MUNGE are ignored.
+  MUNGE rejects a credential that is older than its time-to-live (5 minutes
+  by default) or that was already decoded on the same host.  For the jobspec
+  class, these errors are ignored and the site-configured time-to-live is
+  checked instead, because a job request can be pending for days and verified
+  by several parties on the same host.  For the message class, the MUNGE
+  checks apply unchanged.  Replay detection requires that each message is
+  signed separately (RFC 53).
 
 NONE
 ====
@@ -180,6 +236,10 @@ Verification SHALL consist of the following steps:
   Requiring that the header userid matches the real user id deters use of
   the *none* mechanism in inappropriate situations, e.g. as a precondition
   to performing a user transition in the IMP.
+
+.. note::
+  The *none* mechanism has no time-to-live, so its signatures do not expire
+  in any class.
 
 .. note::
   As a reminder, the payload and header components are simply base64 encoded
