@@ -331,3 +331,11 @@ total of 6 slots.
 
 .. literalinclude:: data/spec_20/example2.json
    :language: json
+
+The following example indicates a resource set with rank 0, corresponding
+to host0, with cores 0-3 on two sockets: cores 0-1 and cores 2-3. The
+scheduler has chosen two ``task`` slots, cores 0,2 and cores 1,3, that each
+span both sockets, so it lists one group per task slot.
+
+.. literalinclude:: data/spec_20/example3.json
+   :language: json
