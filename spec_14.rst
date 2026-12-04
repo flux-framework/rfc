@@ -743,6 +743,6 @@ References
 
 .. [#f1] `YAML Ain’t Markup Language (YAML) Version 1.1 <https://yaml.org/spec/1.1/current.html>`__, O. Ben-Kiki, C. Evans, B. Ingerson, 2004.
 
-.. [#f2] `Perfect power <https://en.wikipedia.org/wiki/Perfect_power#:~:text=perfect%20kth%20power>`__; Wikipedia; 2025
+.. [#f2] `Perfect power <https://en.wikipedia.org/wiki/Perfect_power>`__; Wikipedia; 2025
 
 .. [#f3] `JSON Schema: A Media Type for Describing JSON Documents <https://json-schema.org/draft/2020-12/json-schema-core>`__; H. Andrews; 2022
