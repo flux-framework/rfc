@@ -102,7 +102,7 @@ Copyright
     * This file is part of the Flux resource manager framework.
     * For details, see https://github.com/flux-framework.
     *
-    * SPDX-License-Identifier: LGPL-3.0
+    * SPDX-License-Identifier: LGPL-3.0-only
     */
 
 -  The SPDX license shorthand is RECOMMENDED [#f2]_.
@@ -112,4 +112,4 @@ References
 
 .. [#f1] `The Free-Libre / Open Source Software (FLOSS) License Slide <https://dwheeler.com/essays/floss-license-slide.html>`__, David A. Wheeler.
 
-.. [#f2] `The Software Package Data Exchange (SPDX) <https://spdx.dev/>`__.
+.. [#f2] `The System Package Data Exchange (SPDX) <https://spdx.dev/>`__.
