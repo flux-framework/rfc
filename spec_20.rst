@@ -177,13 +177,36 @@ R Format
 
       Remaining keys SHALL be resource types from :data:`children`, each an
       RFC 22 idset of the resources of that type in the group on each
-      execution target.
+      execution target. A group SHOULD have the ``core`` key, since a task
+      needs a core to run.
 
-      More than one group MAY have the same label. Each resource in
-      :data:`children` MUST appear in exactly one group.
+      More than one group MAY have the same label. The resources of a group
+      SHALL be in :data:`children`. A resource SHALL NOT be in more than one
+      group. The task slots of a group have the same shape, so :data:`count`
+      MUST divide the number of resources of each type in the group. For
+      example, a group with :data:`count` ``2``, cores 0-7, and gpus 0-1 has
+      two task slots, each with 4 cores and 1 GPU.
 
-      :data:`slots` is advisory to the execution system, and SHALL NOT alter
-      the resource set described by :data:`children`.
+      Only task slots are listed, i.e. slots that a jobspec task names. A
+      slot that encloses task slots and that no task names is not listed,
+      so its resources are those of its task slots and of no group. Since
+      tasks do not span execution targets, a task slot SHALL NOT span
+      execution targets, and a jobspec task slot that does cannot be listed.
+
+      The execution system SHALL assign the resources of a group to its task
+      slots, and MAY use the node topology to do so. A scheduler that
+      chooses the resources of each task slot MAY list one group per task
+      slot.
+
+      If :data:`slots` is present, the execution system SHOULD use only the
+      resources in groups. A scheduler that lists only some resources of
+      :data:`children` in groups thus limits the resources that tasks use.
+      :data:`slots` SHALL NOT alter the resource set allocated to the job,
+      which is described by :data:`children`.
+
+      If there are more tasks than task slots, tasks SHALL share task slots.
+
+      The order of groups has no meaning.
 
       If :data:`slots` is present in one :data:`R_lite` entry, it MUST be
       present in every entry. If :data:`nslots` is also present, the sum
@@ -192,8 +215,10 @@ R Format
       Components that use *R* only for resource accounting or set operations
       MAY drop :data:`slots`, but SHALL drop it from every entry.
 
-      If :data:`slots` is not present, the execution system SHALL determine
-      task placement from the jobspec and :data:`nslots`.
+      The scheduler MUST include :data:`slots` if the jobspec has more than
+      one task slot label, and MAY omit it otherwise. If :data:`slots` is
+      not present, the execution system SHALL determine task placement from
+      the jobspec and :data:`nslots`.
 
   .. data:: nodelist
 
