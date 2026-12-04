@@ -1,11 +1,11 @@
 ###############################################################
 # Copyright 2020 Lawrence Livermore National Security, LLC
-# (c.f. AUTHORS, NOTICE.LLNS, COPYING)
+# and Flux developers.
 #
 # This file is part of the Flux resource manager framework.
 # For details, see https://github.com/flux-framework.
 #
-# SPDX-License-Identifier: LGPL-3.0
+# SPDX-License-Identifier: LGPL-3.0-only
 ###############################################################
 
 # Configuration file for the Sphinx documentation builder.
@@ -30,7 +30,7 @@
 project = 'Flux'
 copyright = '''Copyright 2014 Lawrence Livermore National Security, LLC and Flux developers.
 
-SPDX-License-Identifier: LGPL-3.0'''
+SPDX-License-Identifier: LGPL-3.0-only'''
 author = 'This page is maintained by the Flux community.'
 
 # -- General configuration ---------------------------------------------------
@@ -59,9 +59,11 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'README.md']
 master_doc = 'index'
 source_suffix = '.rst'
 
+linkcheck_retries = 3
+
 linkcheck_ignore = [
     r'https://blog\.x\.com/.*', # 403 Forbidden, Cloudflare bot challenge
-    r'https://www\.freedesktop\.org/.*', # 418 Client Error: I'm a teapot
+    r'https://www\.iso\.org/standard/29237\.html', # 403 Forbidden
 ]
 
 linkcheck_anchors_ignore_for_url = [
