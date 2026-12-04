@@ -354,3 +354,20 @@ of rank 0-1 has 2 slots, and each node of rank 2-3 has 1, for a total of
 
 .. literalinclude:: data/spec_20/example2.json
    :language: json
+
+The following example indicates a resource set with rank 0, corresponding
+to host0, with cores 0-3 on two sockets: cores 0-1 and cores 2-3. The
+scheduler has chosen two ``task`` slots, cores 0,2 and cores 1,3, that each
+span both sockets, so it lists one group per task slot.
+
+.. literalinclude:: data/spec_20/example3.json
+   :language: json
+
+The following example assigns the same resources as a single group with
+:data:`count` ``2``. It differs from the previous example only in that the
+scheduler does not choose the cores of each task slot. An execution system
+that binds tasks to separate resources may divide cores 0-3 into two task
+slots by the node topology, e.g. cores 0-1 and cores 2-3, one socket each.
+
+.. literalinclude:: data/spec_20/example4.json
+   :language: json
