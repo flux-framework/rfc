@@ -154,28 +154,41 @@ R Format
 
     .. data:: slots
 
-      (*dictionary of dictionary*, OPTIONAL) The task slots assigned by the
-      scheduler to each execution target in :data:`rank`. Each key SHALL be
-      the ``label`` of a task slot in the jobspec (RFC 14). Each value SHALL
-      have the following keys:
+      (*array of dictionary*, OPTIONAL) The task slot groups assigned by the
+      scheduler to each execution target in :data:`rank`. If :data:`rank`
+      has more than one execution target, each execution target has all of
+      the groups. The list MAY be empty for execution targets with no task
+      slots, e.g. targets with only resources that tasks do not use. Each
+      group SHALL have the following keys:
+
+      .. data:: label
+
+        (*string*, REQUIRED) The ``slot`` of the jobspec task (RFC 14) that
+        runs in the group. If the scheduler satisfies a task slot with one
+        of several alternatives, e.g. with RFC 14 "or" slots, the label is
+        the ``slot`` of the task, not the label of the chosen alternative,
+        unless the task names the alternative.
 
       .. data:: count
 
-        (*integer*, REQUIRED) The number of task slots with this label on
-        each execution target. It MUST be greater than ``0``.
+        (*integer*, REQUIRED) The number of task slots in the group on each
+        execution target in :data:`rank`, not the total over all execution
+        targets. It MUST be greater than ``0``.
 
       Remaining keys SHALL be resource types from :data:`children`, each an
-      RFC 22 idset of the resources of that type for this label.
+      RFC 22 idset of the resources of that type in the group on each
+      execution target.
 
-      Each resource in :data:`children` MUST appear in exactly one
-      :data:`slots` entry.
+      More than one group MAY have the same label. Each resource in
+      :data:`children` MUST appear in exactly one group.
 
       :data:`slots` is advisory to the execution system, and SHALL NOT alter
       the resource set described by :data:`children`.
 
       If :data:`slots` is present in one :data:`R_lite` entry, it MUST be
-      present in every entry. If :data:`nslots` is also present, the sum of
-      :data:`count` over all execution targets MUST equal :data:`nslots`.
+      present in every entry. If :data:`nslots` is also present, the sum
+      over all :data:`R_lite` entries of :data:`count` times the number of
+      execution targets in :data:`rank` MUST equal :data:`nslots`.
       Components that use *R* only for resource accounting or set operations
       MAY drop :data:`slots`, but SHALL drop it from every entry.
 
@@ -197,8 +210,9 @@ R Format
 
   .. data:: nslots
 
-    (*integer*, OPTIONAL) The total number of slots in an allocation from the
-    scheduler.
+    (*integer*, OPTIONAL) The total number of task slots in an allocation
+    from the scheduler, i.e. slots that a jobspec task names (RFC 14). Slots
+    that enclose task slots and that no task names are not counted.
 
     This will not be present if R is not such an allocation, e.g. for an
     instance resource inventory. A conforming scheduler SHALL include this in
@@ -303,8 +317,9 @@ on February 16, 2023.
 The following example indicates a resource set with ranks 0 through 3,
 corresponding to nodes host0 through host3. The scheduler has assigned
 a ``cpu`` task slot consisting of cores 0-3 to every node, and a ``gpu``
-task slot consisting of cores 4-7 and gpu 0 to host0 and host1, for a
-total of 6 slots.
+task slot consisting of cores 4-7 and gpu 0 to host0 and host1. Each node
+of rank 0-1 has 2 slots, and each node of rank 2-3 has 1, for a total of
+2 times 2 plus 2 times 1, or 6 slots.
 
 .. literalinclude:: data/spec_20/example2.json
    :language: json
