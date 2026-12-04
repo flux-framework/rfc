@@ -75,11 +75,8 @@ Collaboration Model for Flux Projects
 License for Flux Projects
 =========================
 
--  Flux projects are RECOMMENDED to be licensed under the `GNU Lesser General Public License (LGPL) version 3 <https://www.gnu.org/licenses/lgpl-3.0.en.html>`__.
-
--  Flux projects are RECOMMENDED to permit redistribution and/or modification
-   under the project’s base license version, or any later version per
-   `Free Software Foundation recommendations <https://www.gnu.org/licenses/gpl-faq.html#VersionThreeOrLater>`__.
+-  Flux projects are RECOMMENDED to be licensed under the
+   `GNU Lesser General Public License (LGPL) version 3 <https://www.gnu.org/licenses/lgpl-3.0.html>`__.
 
 Copyright
 =========
@@ -99,13 +96,13 @@ Copyright
 
 ::
 
-   /* Copyright 2014 Lawrence Livermore National Security, LLC
-    * (c.f. AUTHORS, NOTICE.LLNS, COPYING)
+   /* Copyright <creation-year> Lawrence Livermore National Security, LLC
+    * and Flux developers.
     *
     * This file is part of the Flux resource manager framework.
     * For details, see https://github.com/flux-framework.
     *
-    * SPDX-License-Identifier: LGPL-3.0
+    * SPDX-License-Identifier: LGPL-3.0-only
     */
 
 -  The SPDX license shorthand is RECOMMENDED [#f2]_.
@@ -115,4 +112,4 @@ References
 
 .. [#f1] `The Free-Libre / Open Source Software (FLOSS) License Slide <https://dwheeler.com/essays/floss-license-slide.html>`__, David A. Wheeler.
 
-.. [#f2] `The Software Package Data Exchange (SPDX) <https://spdx.dev/>`__.
+.. [#f2] `The System Package Data Exchange (SPDX) <https://spdx.dev/>`__.
