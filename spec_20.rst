@@ -154,21 +154,25 @@ R Format
 
     .. data:: slots
 
-      (*dictionary of dictionary*, OPTIONAL) The task slots assigned by the
-      scheduler to each execution target in :data:`rank`. Each key SHALL be
-      the ``label`` of a task slot in the jobspec (RFC 14). Each value SHALL
-      have the following keys:
+      (*array of dictionary*, OPTIONAL) A non-empty list of task slot groups
+      assigned by the scheduler to each execution target in :data:`rank`.
+      Each group SHALL have the following keys:
+
+      .. data:: label
+
+        (*string*, REQUIRED) The ``label`` of a task slot in the jobspec
+        (RFC 14).
 
       .. data:: count
 
-        (*integer*, REQUIRED) The number of task slots with this label on
-        each execution target. It MUST be greater than ``0``.
+        (*integer*, REQUIRED) The number of task slots in the group on each
+        execution target. It MUST be greater than ``0``.
 
       Remaining keys SHALL be resource types from :data:`children`, each an
-      RFC 22 idset of the resources of that type for this label.
+      RFC 22 idset of the resources of that type in the group.
 
-      Each resource in :data:`children` MUST appear in exactly one
-      :data:`slots` entry.
+      More than one group MAY have the same label. Each resource in
+      :data:`children` MUST appear in exactly one group.
 
       :data:`slots` is advisory to the execution system, and SHALL NOT alter
       the resource set described by :data:`children`.
