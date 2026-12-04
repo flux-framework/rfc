@@ -8,29 +8,32 @@
           "core": "0-7",
           "gpu": "0"
         },
-        "slots": {
-          "cpu": {
+        "slots": [
+          {
+            "label": "cpu",
             "count": 1,
             "core": "0-3"
           },
-          "gpu": {
+          {
+            "label": "gpu",
             "count": 1,
             "core": "4-7",
             "gpu": "0"
           }
-        }
+        ]
       },
       {
         "rank": "2-3",
         "children": {
           "core": "0-3"
         },
-        "slots": {
-          "cpu": {
+        "slots": [
+          {
+            "label": "cpu",
             "count": 1,
             "core": "0-3"
           }
-        }
+        ]
       }
     ],
     "nodelist": [
