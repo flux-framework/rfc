@@ -156,33 +156,30 @@ R Format
 
       (*dictionary of dictionary*, OPTIONAL) The task slots assigned by the
       scheduler to each execution target in :data:`rank`. Each key SHALL be
-      the ``label`` of a task slot in the associated jobspec (RFC 14). Each
-      value SHALL be a dictionary with the following keys:
+      the ``label`` of a task slot in the jobspec (RFC 14). Each value SHALL
+      have the following keys:
 
       .. data:: count
 
-        (*integer*, REQUIRED) The number of task slots with this label
-        assigned to each execution target in :data:`rank`. It MUST be
-        greater than ``0``.
+        (*integer*, REQUIRED) The number of task slots with this label on
+        each execution target. It MUST be greater than ``0``.
 
-      Remaining keys SHALL be resource types from :data:`children`. Each
-      value SHALL be an RFC 22 idset representing the resources of that type
-      assigned to the task slots with this label.
+      Remaining keys SHALL be resource types from :data:`children`, each an
+      RFC 22 idset of the resources of that type for this label.
 
-      If :data:`slots` is present in any :data:`R_lite` entry, it MUST be
-      present in every entry. When present, each resource in
-      :data:`children` MUST appear in exactly one :data:`slots` entry, and if
-      :data:`nslots` is also present, the sum of :data:`count` over all
-      execution targets MUST equal :data:`nslots`.
+      Each resource in :data:`children` MUST appear in exactly one
+      :data:`slots` entry.
 
-      :data:`slots` is advisory to the execution system, for example to
-      select a task command or place tasks, and SHALL NOT alter the
-      resource set described by :data:`children`. Components that use *R*
-      only for resource accounting or set operations MAY drop :data:`slots`,
-      but SHALL drop it from every entry.
+      :data:`slots` is advisory to the execution system, and SHALL NOT alter
+      the resource set described by :data:`children`.
 
-      If :data:`slots` is not present, the scheduler has not assigned task
-      slots to specific resources, and the execution system SHALL determine
+      If :data:`slots` is present in one :data:`R_lite` entry, it MUST be
+      present in every entry. If :data:`nslots` is also present, the sum of
+      :data:`count` over all execution targets MUST equal :data:`nslots`.
+      Components that use *R* only for resource accounting or set operations
+      MAY drop :data:`slots`, but SHALL drop it from every entry.
+
+      If :data:`slots` is not present, the execution system SHALL determine
       task placement from the jobspec and :data:`nslots`.
 
   .. data:: nodelist
