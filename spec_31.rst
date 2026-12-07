@@ -105,8 +105,11 @@ The following constraint operators SHALL be supported
 
    Each value SHALL be a JSON object with the REQUIRED keys ``property`` and
    ``value`` and no other key. ``property`` SHALL be a string naming a single
-   property, and ``value`` SHALL be a JSON number. For example, to constrain a
-   job to execution targets drawing less than 400 W
+   property, and ``value`` SHALL be a JSON number. Property constraints should
+   target unconsumable property, e.g. cpu max frequency, tpd power. Consumable
+   properties should be express as `count` requests in the jobspec.
+
+   For example, to constrain a job to execution targets drawing less than 400 W
 
    .. code:: json
 
