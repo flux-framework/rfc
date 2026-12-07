@@ -1000,7 +1000,7 @@ the mapping is unknown.
 References
 **********
 
-.. [#f1] `Process Management in MPICH <https://github.com/pmodels/mpich/blob/main/doc/wiki/notes/pm.md#notes>`__
+.. [#f1] `Process Management in MPICH <https://github.com/pmodels/mpich/blob/main/doc/developer/notes/pm.md#notes>`__
 
 .. [#f2] `MPI-2: Extensions to the Message-Passing Interface <https://www.mpi-forum.org/docs/mpi-2.0/mpi-20-html/mpi2-report.html>`__
 
