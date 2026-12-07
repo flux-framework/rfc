@@ -110,7 +110,7 @@ The following constraint operators SHALL be supported
 
    .. code:: json
 
-      { "lt": [ { "property": "power", "value": 400 } ] }
+      { "lt": [ { "property": "tdp_power", "value": 400 } ] }
 
    An execution target satisfies one such object when it has a value for the
    named property and that value stands in the stated relation to ``value``.
@@ -197,15 +197,15 @@ Constrain resources to execution targets drawing less than 400 W:
 
 .. code:: json
 
-  { "lt": [ { "property": "power", "value": 400 } ] }
+  { "lt": [ { "property": "tdp_power", "value": 400 } ] }
 
 Constrain resources to execution targets drawing at least 300 W and less than
 400 W:
 
 .. code:: json
 
-  { "and": [ { "ge": [ { "property": "power", "value": 300 } ] },
-             { "lt": [ { "property": "power", "value": 400 } ] } ] }
+  { "and": [ { "ge": [ { "property": "tdp_power", "value": 300 } ] },
+             { "lt": [ { "property": "tdp_power", "value": 400 } ] } ] }
 
 Constrain resources to execution targets with property ``gpu`` drawing less
 than 400 W:
@@ -213,5 +213,5 @@ than 400 W:
 .. code:: json
 
   { "and": [ { "properties": [ "gpu" ] },
-             { "lt": [ { "property": "power", "value": 400 } ] } ] }
+             { "lt": [ { "property": "tdp_power", "value": 400 } ] } ] }
 
