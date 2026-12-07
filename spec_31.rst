@@ -99,9 +99,10 @@ The following constraint operators SHALL be supported
 
  - ``and``: Simple logical ``and``.
 
- - ``lt``, ``le``, ``gt``, ``ge``: Numeric comparison against the value of a
-   named property of an execution target, denoting *less than*, *less than or
-   equal to*, *greater than* and *greater than or equal to* respectively.
+ - ``lt``, ``le``, ``gt``, ``ge``, ``eq``, ``ne``: Numeric comparison against
+   the value of a named property of an execution target, denoting *less than*,
+   *less than or equal to*, *greater than*, *greater than or equal to*,
+   *equal to* and *not equal to* respectively.
 
    Each value SHALL be a JSON object with the REQUIRED keys ``property`` and
    ``value`` and no other key. ``property`` SHALL be a string naming a single
@@ -118,14 +119,10 @@ The following constraint operators SHALL be supported
    An execution target satisfies one such object when it has a value for the
    named property and that value stands in the stated relation to ``value``.
    A target with no value for the named property SHALL NOT match, as for an
-   absent property. A target whose value for the named property cannot be
-   read as a number SHALL NOT match.
-
-   Where more than one object is listed, an execution target satisfies the
-   constraint only when it satisfies every one of them, as for the multiple
-   values of ``properties``. Properties continues to test only for the presence
-   of a property, whether or not the property has a value. To match any one of
-   several comparisons, use ``or``.
+   absent property. A target whose value for the named property cannot be read
+   as a number SHALL NOT match. Each comparison operator SHALL take exactly
+   one object. To combine comparisons, use and or or. `eq` and `ne` are
+   equivalent of `or(lt, gt)` and `and(le, ge)` respectively.
 
 If a constraint operator does not list any ``values``, behavior is operator
 dependent.  The operator may return a match, not a match, or report an error.
@@ -133,8 +130,8 @@ However, when no ``values`` are listed for the conditional operators listed abov
 ``{ "or": [] }`` and ``{ "and": [] }`` are defined to always return true and
 match anything.  ``{ "not": [] }`` is defined to return false and match nothing.
 
-A comparison operator listing no values, or a value that is not a conforming
-object, SHALL be an error.
+A comparison operator that does not list exactly one conforming object SHALL
+be an error.
 
 There may be circumstances where it is convenient to specify a constraint object
 to "always match" or "never match".  The empty value conditionals may be used
