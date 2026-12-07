@@ -215,3 +215,9 @@ than 400 W:
   { "and": [ { "properties": [ "gpu" ] },
              { "lt": [ { "property": "tdp_power", "value": 400 } ] } ] }
 
+Constrain resource to execution targets with node property of "cpu" with specified max frequency.
+
+.. code:: json
+
+  { "and": [ { "properties": [ "cpu" ] },
+             { "lt": [ { "property": "cpu_MHz", "value": 5.6 } ] } ] }
