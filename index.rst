@@ -338,6 +338,13 @@ through the Flux ``sdbus`` service.
 This specification describes the format of Flux message broker
 messages, Version 2.
 
+:doc:`spec_54`
+~~~~~~~~~~~~~~
+
+This specification describes a protocol that a program uses to get a
+description of the options, arguments, and subcommands of a Flux command,
+for shell tab completion.
+
 .. Each file must appear in a toctree
 .. toctree::
    :hidden:
@@ -392,3 +399,4 @@ messages, Version 2.
    spec_50
    spec_52
    spec_53
+   spec_54
