@@ -124,6 +124,10 @@ Signature Classes
 The verifier SHALL specify the expected class.  It SHALL reject a signature
 whose class is different or unknown.
 
+A mechanism SHALL NOT create or verify a signature of a class whose properties
+it cannot provide, except for the *none* mechanism, which provides none of
+them.
+
 The following classes are defined:
 
 jobspec
@@ -242,8 +246,11 @@ Verification SHALL consist of the following steps:
   to performing a user transition in the IMP.
 
 .. note::
-  The *none* mechanism has no time-to-live, so its signatures do not expire
-  in any class.
+  The *none* mechanism provides none of the properties of any signature
+  class: its signatures do not expire and may be replayed.  It may be used
+  with any class so that a signer need not determine whether its receiver
+  requires authentication.  A verifier that does require authentication
+  rejects it by omitting it from the allowed mechanisms.
 
 .. note::
   As a reminder, the payload and header components are simply base64 encoded
