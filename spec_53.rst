@@ -479,10 +479,9 @@ selected by the flux-security configuration, as for other RFC 39
 signatures.
 
 A *signature class* distinguishes signatures created for different purposes,
-so that the properties required by each purpose may differ.  RFC 39 does not
-yet define signature classes.  A future revision of RFC 39 is expected to
-define the *message* class with the following properties, on which this
-specification relies:
+so that the properties required by each purpose may differ.  RFC 39 defines
+the *message* class with the following properties, on which this specification
+relies:
 
 - A message-class signature has a limited lifetime, on the order of
   minutes, after which verification fails.
@@ -495,15 +494,9 @@ specification relies:
 
 .. note::
 
-   A separate class is needed because the properties RFC 39 specifies today
-   are those a signed jobspec requires, and they are too weak for messages.
-   A job request may be pending for days and may be verified by several
-   parties on the same host, so RFC 39 imposes a long, site-configured
-   time-to-live and treats MUNGE's ``EMUNGE_CRED_EXPIRED`` and
-   ``EMUNGE_CRED_REPLAYED`` as success.  A message is verified once, by one
-   receiver, shortly after it is sent, so it can afford a short lifetime and
-   replay rejection.  Relaxing these for jobspec is necessary; relaxing them
-   for messages would weaken message signatures for no reason.
+   A separate class is needed because the jobspec class accepts a long
+   lifetime and replayed credentials.  A job request needs this, but it
+   would weaken message signatures.  See RFC 39.
 
    The lifetime bounds how long a captured signature remains useful, but it
    does not by itself guarantee that a signature is accepted only once.  See
@@ -813,12 +806,8 @@ raw state.
 #. Define how a version 1 peer is detected and supported by a Flux instance
    that is using version 2 as the default message format.
 
-#. Define the message class in RFC 39, including its lifetime, its
-   configuration, and how each mechanism meets it, and implement it in
-   flux-security.  In particular, message class verification with the MUNGE
-   mechanism SHALL NOT treat ``EMUNGE_CRED_REPLAYED`` or
-   ``EMUNGE_CRED_EXPIRED`` as success, as RFC 39 currently directs for job
-   requests.
+#. Implement the RFC 39 message class in flux-security, including the
+   handling of each mechanism's replay and expiration errors.
 
 #. Consider binding message-class signatures to the receiver's uid where the
    mechanism supports it, such as MUNGE's uid restriction.
