@@ -574,8 +574,9 @@ Upon receipt of a request with a ``signature`` field, the server SHALL:
 
 .. note::
 
-   The flux-security signing implementation MAY provide replay
-   detection and signature TTL.
+   These signatures are RFC 39 version 1 signatures, and are therefore of
+   the RFC 39 jobspec class.  That class does not reject replayed
+   credentials, and enforces only the site-configured time-to-live.
 
 .. note::
 
