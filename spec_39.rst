@@ -132,10 +132,9 @@ jobspec
   mechanism reports a replayed or expired credential.
 
 message
-  A signed message (RFC 53).  The time-to-live SHALL be that of the mechanism
-  credential.  The signer SHOULD NOT set it above the mechanism default.
-  Verification SHALL fail if the mechanism reports a replayed or expired
-  credential.
+  A signed message (RFC 53).  The time-to-live SHALL be defined by the
+  mechanism, as described for each mechanism below.  Verification SHALL fail
+  if the mechanism reports a replayed or expired credential.
 
 A version 1 signature SHALL be treated as the jobspec class.  This includes
 signatures that other protocols, such as RFC 42, created before classes were
@@ -174,7 +173,8 @@ Signing SHALL consist of the following steps:
    field of ``0x01`` (indicating SHA-256) and the hash digest computed above.
 
 #. Encode the payload with ``munge_encode(3)`` to obtain the MUNGE credential
-   which becomes the signature component.
+   which becomes the signature component.  For the message class, the
+   credential SHALL be encoded with the MUNGE default time-to-live.
 
 .. note::
   MUNGE credentials conform to the signature component requirement of being a
@@ -210,6 +210,10 @@ Verification SHALL consist of the following steps:
   by several parties on the same host.  For the message class, the MUNGE
   checks apply unchanged.  Replay detection requires that each message is
   signed separately (RFC 53).
+
+  The time-to-live of a message class signature is thus defined entirely by
+  MUNGE.  A site that requires a different value configures it in MUNGE,
+  subject to MUNGE's own constraints.
 
 NONE
 ====
