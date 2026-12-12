@@ -154,36 +154,71 @@ R Format
 
     .. data:: slots
 
-      (*dictionary of dictionary*, OPTIONAL) The task slots assigned by the
-      scheduler to each execution target in :data:`rank`. Each key SHALL be
-      the ``label`` of a task slot in the associated jobspec (RFC 14). Each
-      value SHALL be a dictionary with the following keys:
+      (*array of dictionary*, OPTIONAL) The task slot groups assigned by the
+      scheduler to each execution target in :data:`rank`. If :data:`rank`
+      has more than one execution target, each execution target has all of
+      the groups. The list MAY be empty for execution targets with no task
+      slots, e.g. targets with only resources that tasks do not use. Each
+      group SHALL have the following keys:
+
+      .. data:: label
+
+        (*string*, REQUIRED) The ``slot`` of the jobspec task (RFC 14) that
+        runs in the group. If the scheduler satisfies a task slot with one
+        of several alternatives, e.g. with RFC 14 "or" slots, the label is
+        the ``slot`` of the task, not the label of the chosen alternative,
+        unless the task names the alternative.
 
       .. data:: count
 
-        (*integer*, REQUIRED) The number of task slots with this label
-        assigned to each execution target in :data:`rank`. It MUST be
-        greater than ``0``.
+        (*integer*, REQUIRED) The number of task slots in the group on each
+        execution target in :data:`rank`, not the total over all execution
+        targets. It MUST be greater than ``0``.
 
-      Remaining keys SHALL be resource types from :data:`children`. Each
-      value SHALL be an RFC 22 idset representing the resources of that type
-      assigned to the task slots with this label.
+      Remaining keys SHALL be resource types from :data:`children`, each an
+      RFC 22 idset of the resources of that type in the group on each
+      execution target. A group SHOULD have the ``core`` key, since a task
+      needs a core to run.
 
-      If :data:`slots` is present in any :data:`R_lite` entry, it MUST be
-      present in every entry. When present, each resource in
-      :data:`children` MUST appear in exactly one :data:`slots` entry, and if
-      :data:`nslots` is also present, the sum of :data:`count` over all
-      execution targets MUST equal :data:`nslots`.
+      More than one group MAY have the same label. The resources of a group
+      SHALL be in :data:`children`. A resource SHALL NOT be in more than one
+      group. The task slots of a group have the same shape, so :data:`count`
+      MUST divide the number of resources of each type in the group. For
+      example, a group with :data:`count` ``2``, cores 0-7, and gpus 0-1 has
+      two task slots, each with 4 cores and 1 GPU.
 
-      :data:`slots` is advisory to the execution system, for example to
-      select a task command or place tasks, and SHALL NOT alter the
-      resource set described by :data:`children`. Components that use *R*
-      only for resource accounting or set operations MAY drop :data:`slots`,
-      but SHALL drop it from every entry.
+      Only task slots are listed, i.e. slots that a jobspec task names. A
+      slot that encloses task slots and that no task names is not listed,
+      so its resources are those of its task slots and of no group. Since
+      tasks do not span execution targets, a task slot SHALL NOT span
+      execution targets, and a jobspec task slot that does cannot be listed.
 
-      If :data:`slots` is not present, the scheduler has not assigned task
-      slots to specific resources, and the execution system SHALL determine
-      task placement from the jobspec and :data:`nslots`.
+      The execution system SHALL assign the resources of a group to its task
+      slots, and MAY use the node topology to do so. A scheduler that
+      chooses the resources of each task slot MAY list one group per task
+      slot.
+
+      If :data:`slots` is present, the execution system SHOULD use only the
+      resources in groups. A scheduler that lists only some resources of
+      :data:`children` in groups thus limits the resources that tasks use.
+      :data:`slots` SHALL NOT alter the resource set allocated to the job,
+      which is described by :data:`children`.
+
+      If there are more tasks than task slots, tasks SHALL share task slots.
+
+      The order of groups has no meaning.
+
+      If :data:`slots` is present in one :data:`R_lite` entry, it MUST be
+      present in every entry. If :data:`nslots` is also present, the sum
+      over all :data:`R_lite` entries of :data:`count` times the number of
+      execution targets in :data:`rank` MUST equal :data:`nslots`.
+      Components that use *R* only for resource accounting or set operations
+      MAY drop :data:`slots`, but SHALL drop it from every entry.
+
+      The scheduler MUST include :data:`slots` if the jobspec has more than
+      one task slot label, and MAY omit it otherwise. If :data:`slots` is
+      not present, the execution system SHALL determine task placement from
+      the jobspec and :data:`nslots`.
 
   .. data:: nodelist
 
@@ -200,8 +235,9 @@ R Format
 
   .. data:: nslots
 
-    (*integer*, OPTIONAL) The total number of slots in an allocation from the
-    scheduler.
+    (*integer*, OPTIONAL) The total number of task slots in an allocation
+    from the scheduler, i.e. slots that a jobspec task names (RFC 14). Slots
+    that enclose task slots and that no task names are not counted.
 
     This will not be present if R is not such an allocation, e.g. for an
     instance resource inventory. A conforming scheduler SHALL include this in
@@ -306,8 +342,17 @@ on February 16, 2023.
 The following example indicates a resource set with ranks 0 through 3,
 corresponding to nodes host0 through host3. The scheduler has assigned
 a ``cpu`` task slot consisting of cores 0-3 to every node, and a ``gpu``
-task slot consisting of cores 4-7 and gpu 0 to host0 and host1, for a
-total of 6 slots.
+task slot consisting of cores 4-7 and gpu 0 to host0 and host1. Each node
+of rank 0-1 has 2 slots, and each node of rank 2-3 has 1, for a total of
+2 times 2 plus 2 times 1, or 6 slots.
 
 .. literalinclude:: data/spec_20/example2.json
+   :language: json
+
+The following example indicates a resource set with rank 0, corresponding
+to host0, with cores 0-3 on two sockets: cores 0-1 and cores 2-3. The
+scheduler has chosen two ``task`` slots, cores 0,2 and cores 1,3, that each
+span both sockets, so it lists one group per task slot.
+
+.. literalinclude:: data/spec_20/example3.json
    :language: json
