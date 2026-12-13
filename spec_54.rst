@@ -29,6 +29,10 @@ Related Standards
 
 - :doc:`spec_19`
 
+- `POSIX Utility Syntax Guidelines <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html#tag_12_02>`__
+
+- `GNU Coding Standards: Standards for Command Line Interfaces <https://www.gnu.org/prep/standards/html_node/Command_002dLine-Interfaces.html>`__
+
 Background
 **********
 
@@ -83,8 +87,13 @@ field
 
 option string
   One name of an option, with its leading dashes, for example ``-q`` or
-  ``--queue``. A short option string is one dash and one character. Any
-  other option string is a long option string.
+  ``--queue``. A short option string is one dash and one character that is
+  not a dash. A long option string is two dashes and one or more
+  characters. An option string of another form, for example ``-nodes`` or
+  ``+x``, is neither: this protocol does not describe it. The short form is
+  that of the POSIX Utility Syntax Guidelines, by which ``-nodes`` is the
+  group of short options ``-n -o -d -e -s``. The long form is the GNU
+  convention.
 
 value description
   A string that describes one value of an option or a positional argument,
@@ -148,7 +157,7 @@ In this document, ``<TAB>`` represents one tab character.
 Records
 =======
 
-This version defines five record kinds:
+This version defines six record kinds:
 
 .. code-block:: none
 
@@ -157,6 +166,7 @@ This version defines five record kinds:
   opt<TAB>NAMES<TAB>KIND<TAB>TYPE<TAB>FLAGS<TAB>HELP
   arg<TAB>TYPE<TAB>COUNT<TAB>FLAGS<TAB>HELP
   subcmd<TAB>NAME<TAB>FLAGS<TAB>HELP
+  undescribed<TAB>NAME
 
 The first record MUST be the ``version`` record. The ``arg`` records MUST
 appear in the order of the positional arguments. Other records MAY appear
@@ -189,14 +199,15 @@ candidate values.
 ``opt``
 -------
 
-The producer MUST write ``opt`` records for all options of the parser
-level, including hidden options. The producer MUST NOT write an ``opt``
-record for ``--_list_options``. Each option string MUST appear in at most
-one ``opt`` record.
+The producer MUST write ``opt`` records for all options of the parser level
+that have a short or a long option string, including hidden options. The
+producer MUST NOT write an ``opt`` record for ``--_list_options``. Each
+option string MUST appear in at most one ``opt`` record.
 
 NAMES
-  The option strings of the option, separated by one space, for example
-  ``-q --queue``. This field MUST NOT be empty.
+  The short and long option strings of the option, separated by one space,
+  for example ``-q --queue``. This field MUST NOT be empty, and MUST NOT
+  contain an option string of another form (see `undescribed`_).
 
 KIND
   One of these values:
@@ -313,6 +324,22 @@ FLAGS
 
 HELP
   The help text of the subcommand.
+
+``undescribed``
+---------------
+
+The producer SHOULD write one ``undescribed`` record for each option string
+of the parser level that is neither a short nor a long option string. The
+record tells a program that checks descriptions that the command accepts an
+option string that this protocol does not describe. An option string MUST
+NOT appear in more than one ``undescribed`` record, or in both an
+``undescribed`` record and an ``opt`` record.
+
+NAME
+  The option string, for example ``-nodes``.
+
+A consumer MUST NOT use an ``undescribed`` record to read a command line,
+and MUST NOT offer its option string as a candidate.
 
 Consumer Requirements
 *********************
