@@ -52,11 +52,12 @@ specified by this document and RFC 14.
 
 The Flux message protocol (RFC 53) also uses the Flux Security Signature.
 Each message is signed so that the receiver can authenticate the sender and
-detect changes made by brokers on the route.  A message is verified once, by
+detect changes made by brokers on the route.  A request is verified once, by
 one receiver, soon after it is sent.  A job request can be pending for *days*
-and can be verified by several parties on the same host.  Thus each signature
-has a *class* that identifies its purpose and sets the properties that a
-verifier can rely on.
+and can be verified by several parties on the same host.  A broadcast, such as
+a published event, is verified by many receivers, possibly on the same host.
+Thus each signature has a *class* that identifies its purpose and sets the
+properties that a verifier can rely on.
 
 Goals
 *****
@@ -140,6 +141,19 @@ message
   mechanism, as described for each mechanism below.  Verification SHALL fail
   if the mechanism reports a replayed or expired credential.
 
+broadcast
+  Signed data that many receivers verify, such as an RFC 53 event.  The
+  time-to-live SHALL be defined by the mechanism, as described for each
+  mechanism below.  Verification SHALL fail if the mechanism reports an
+  expired credential.  It SHALL NOT fail only because the mechanism reports a
+  replayed credential.
+
+.. note::
+  Because a replayed credential is accepted, a broadcast class signature
+  does not show that the signed data was received only once.  A protocol
+  that must detect a repeated broadcast can include a sequence number or
+  similar value in the signed data.
+
 A version 1 signature SHALL be treated as the jobspec class.  This includes
 signatures that other protocols, such as RFC 42, created before classes were
 defined.  To get the properties of another class, such a protocol must change
@@ -177,8 +191,9 @@ Signing SHALL consist of the following steps:
    field of ``0x01`` (indicating SHA-256) and the hash digest computed above.
 
 #. Encode the payload with ``munge_encode(3)`` to obtain the MUNGE credential
-   which becomes the signature component.  For the message class, the
-   credential SHALL be encoded with the MUNGE default time-to-live.
+   which becomes the signature component.  For the message and broadcast
+   classes, the credential SHALL be encoded with the MUNGE default
+   time-to-live.
 
 .. note::
   MUNGE credentials conform to the signature component requirement of being a
@@ -211,13 +226,14 @@ Verification SHALL consist of the following steps:
   by default) or that was already decoded on the same host.  For the jobspec
   class, these errors are ignored and the site-configured time-to-live is
   checked instead, because a job request can be pending for days and verified
-  by several parties on the same host.  For the message class, the MUNGE
-  checks apply unchanged.  Replay detection requires that each message is
-  signed separately (RFC 53).
+  by several parties on the same host.  For the broadcast class, a replayed
+  credential is accepted and the MUNGE time-to-live applies.  For the message
+  class, the MUNGE checks apply unchanged.  Replay detection requires that
+  each message is signed separately (RFC 53).
 
-  The time-to-live of a message class signature is thus defined entirely by
-  MUNGE.  A site that requires a different value configures it in MUNGE,
-  subject to MUNGE's own constraints.
+  The time-to-live of a message or broadcast class signature is thus defined
+  entirely by MUNGE.  A site that requires a different value configures it in
+  MUNGE, subject to MUNGE's own constraints.
 
 NONE
 ====
