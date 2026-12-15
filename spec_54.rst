@@ -238,9 +238,11 @@ KIND
 TYPE
   The value description of the option, or ``-``. If ``KIND`` is
   ``noarg``, the consumer MUST ignore this field. If the option accepts
-  only a fixed set of two or more values, and each value is a literal word
-  of the `Type Grammar`_, the producer SHOULD write them as a
-  ``|``-separated list, for example ``always|never|auto``.
+  only a fixed set of two or more values, and each value matches
+  ``^[A-Za-z0-9][A-Za-z0-9._-]*$``, the producer SHOULD write them as a
+  ``|``-separated list. It SHOULD write a value that matches
+  ``^[a-z0-9][a-z0-9._-]*$`` as it is, and put any other value in double
+  quotes, for example ``always|never|auto`` or ``"CPX"|"TPX"|"SPX"``.
 
 FLAGS
   This version defines one flag:
@@ -268,7 +270,9 @@ positional arguments of the parser level, it SHOULD write one ``arg``
 record with the ``TYPE`` value ``-`` and the ``COUNT`` value ``many``.
 
 TYPE
-  The value description of the argument, or ``-``.
+  The value description of the argument, or ``-``. If the argument
+  accepts only a fixed set of two or more values, the producer SHOULD
+  write them as for the ``TYPE`` field of an ``opt`` record.
 
 COUNT
   One of these values:
@@ -444,6 +448,12 @@ values of the ``KIND`` field. It MAY also add fields at the end of the
 records defined here, except the ``version`` record. These changes do not
 change the version. A new flag MUST be safe for a consumer to ignore.
 
+A later revision MAY also give a meaning to alternatives that the
+`Type Grammar`_ ignores, without a new version, since a consumer that
+follows an earlier revision ignores them. Such an alternative MUST NOT
+contain ``|``, and MUST NOT change how the other steps of the grammar
+read the rest of the value description.
+
 A new value for the ``COUNT`` field requires a new version.
 
 Commands That Do Not Implement This Protocol
@@ -480,6 +490,10 @@ values:
    word alone, for example ``pattern`` or ``id``, is a placeholder, not a
    literal word.
 
+#. An alternative that matches ``^"[A-Za-z0-9][A-Za-z0-9._-]*"$`` is a
+   quoted word. The text between its quotes is a literal word, whatever
+   its case, even if the quoted word is the only alternative.
+
 #. The consumer ignores all other alternatives.
 
 #. The candidates are the literal words, plus the values of each type
@@ -501,10 +515,14 @@ the ``TYPE`` field names a file path.
     - type name ``LEVEL``
   * - ``on|off``
     - literal words ``on`` and ``off``
+  * - ``"CPX"|"TPX"|"SPX"``
+    - literal words ``CPX``, ``TPX`` and ``SPX``
   * - ``PATH|system|security|imp``
     - type name ``PATH``, plus three literal words
   * - ``{IDSET|all}``
     - type name ``IDSET``, plus literal word ``all``
+  * - ``PATH|"NONE"``
+    - type name ``PATH``, plus literal word ``NONE``
   * - ``ATTR=VAL``, ``N[KMG]``, ``[SIG][@TIME]``
     - no candidates
   * - ``pattern``
