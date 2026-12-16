@@ -237,6 +237,16 @@ R Format
     generates to allocate resources to a job. Other components that
     generate an *R* subset MAY likewise omit them.
 
+    A key of the form *NAME=VALUE* assigns *VALUE* to property *NAME* on
+    the listed targets, where *NAME* is the portion of the key before the
+    first ``=``.  *NAME* and *VALUE* SHALL NOT be empty, and the illegal
+    characters listed above SHALL NOT appear in *VALUE*.  It SHALL be an
+    error to specify more than one value for a property on the same
+    execution target.  The ``@`` and ``+`` conventions apply to *NAME*, so
+    ``@`` precedes ``=``, e.g. ``tdp_power@gpu=300``.  A *VALUE* that
+    conforms to the RFC 8259 number grammar SHALL be interpreted as a
+    number by RFC 31 comparison operators.
+
   .. data:: starttime
 
     (*number*, OPTIONAL) The start time at which the resource set is valid.
