@@ -44,10 +44,10 @@ Goals
 *****
 
 Authenticate the sender end to end
-  Allow the sender-owned portion of a request to be signed, so a service can
-  authenticate the sender without trusting intermediate brokers.  To make
-  clear what a signature covers, version 2 places fields chosen by the sender
-  and fields assigned in transit in separate headers.
+  Allow the sender-owned portion of a request or response to be signed, so
+  the receiver can authenticate the sender without trusting intermediate
+  brokers.  To make clear what a signature covers, version 2 places fields
+  chosen by the sender and fields assigned in transit in separate headers.
 
 Carry binary and structured data efficiently
   Protocols that combine structured data with binary data must currently
@@ -423,8 +423,8 @@ Response
   The message SHALL set *tflag-route* and include the route delimiter and
   routes copied from the request.  It SHALL include the topic string and
   *matchtag* copied from the request.  It MAY include a payload and
-  attachment.  It SHALL include an *errnum*.  It SHALL NOT be signed in this
-  revision.  See `Signed Messages`_.
+  attachment.  It SHALL include an *errnum*.  It MAY be signed only if
+  its *errnum* is zero.
 
 Event
   The message SHALL NOT set *tflag-route* and SHALL NOT include routes or a
@@ -441,16 +441,12 @@ Control
 Signed Messages
 ===============
 
-A request MAY be *signed* by its sender, so that the service can
-authenticate the sender's userid and verify that the sender-owned parts were
-not modified in transit, without trusting the forwarders.
+A request or response MAY be *signed* by its sender, so that the receiver
+can authenticate the sender's userid and verify that the sender-owned parts
+were not modified in transit, without trusting the forwarders.
 
 Events and control messages SHALL NOT be signed in this revision, as
 `Message Types`_ requires.
-
-Responses SHALL NOT be signed in this revision.  Adding signed responses
-later does not require a new message version, because *cflag-signed* and the
-signature part are defined for any message.
 
 Message Digest
 --------------
@@ -465,10 +461,21 @@ length in network byte order followed by the item's bytes:
 
 #. The attachment, if *cflag-attachment* is set.
 
-#. The content header, including any extension fields.
+#. The content header, including any extension fields, with *cflag-signed*
+   set.
+
+#. The message digest of the request, if the message is a response.
 
 The routes, route delimiter, signature, and transport header SHALL NOT
 contribute to the message digest.
+
+The service SHALL compute the request digest of item 5 from the request
+as received, and the client SHALL compute it from the request as sent.
+
+.. note::
+
+   Because *cflag-signed* is always set in item 4, a message has the same
+   digest whether or not it is signed.
 
 Signature
 ---------
@@ -525,7 +532,7 @@ request to several ranks, SHALL sign each message separately.
 Verification
 ------------
 
-A service that requires authentication of a request SHALL perform the
+A receiver that requires authentication of a message SHALL perform the
 following steps.  To *reject* a message with an error is to handle it as
 described in `Errors`_.
 
@@ -534,10 +541,9 @@ described in `Errors`_.
 #. Reject the message with EPROTO if the signature part is not a
    NUL-terminated string.
 
-#. Verify the signature as a message-class RFC 39 signature, accepting only
-   mechanisms permitted by the flux-security configuration, and obtain the
+#. Verify the signature as a message-class RFC 39 signature, and obtain the
    signing userid and the signed digest.  Reject the message with EPERM if
-   verification fails.
+   verification fails or the mechanism is ``none``.
 
 #. Reject the message with EPROTO if the signed digest is not 32 bytes.
 
@@ -555,9 +561,9 @@ reuse the result.
    rejects a second verification of the same signature on the same host.
    This differs from the job request case, where RFC 39 directs that such
    errors be ignored, because several parties on a host may need to verify
-   the same credential.  A request has exactly one receiver, so verifying
-   only at that receiver, and only once, avoids rejecting legitimate
-   messages.
+   the same credential.  A request or response has exactly one receiver, so
+   verifying only at that receiver, and only once, avoids rejecting
+   legitimate messages.
 
 A receiver that does not require authentication SHALL NOT reject a message
 because it is signed, or because its signature uses a particular mechanism.
@@ -567,17 +573,13 @@ It MAY ignore the signature, but SHALL still apply the structure checks in
 .. note::
 
    This lets a sender sign whenever authentication might be required,
-   without determining whether the receiver requires it.  In particular, a
-   client need not check whether it runs as the instance owner.  An
-   implementation built without flux-security signs with the ``none``
-   mechanism, which receivers that do not require authentication accept
-   and receivers that do require it reject.
+   without determining whether the receiver requires it.  A receiver that
+   trusts its transport relies on the transport credentials instead of
+   verifying.
 
-   An implementation MAY also sign with ``none`` when the sender is the
-   instance owner, to avoid the cost of a real mechanism, as is done for
-   job requests.  This is safe even though the sender learns the instance
-   owner from the broker: if the broker reports it falsely, the receiver
-   rejects the ``none`` signature if authentication is required.
+   A sender that knows authentication is not required MAY send the message
+   unsigned.  A ``none`` signature has no use: a receiver that requires
+   authentication rejects it, and any other receiver ignores it.
 
 Requiring Signatures
 --------------------
@@ -595,8 +597,44 @@ transport header.
    instance owner has the broker as its parent, the check succeeds, and the
    shell relies on the transport credentials instead.
 
+Signed Responses
+----------------
+
+A protocol SHALL define whether its service signs successful responses, and
+which signing userid its clients accept.  A client that requires a signed
+response SHALL verify each successful response as in `Verification`_, with
+the digest of the request as sent.
+
+A service SHALL NOT sign a response to an unsigned request.  A client that
+requires a signed response SHALL sign its request.
+
+.. note::
+
+   A version 1 request is unsigned, so a response to it is never signed.
+   A forwarder that translates the request to version 2 can therefore
+   translate the response back to version 1.
+
+An error response is not authenticated.  A protocol that needs an
+authenticated error SHALL return it in a signed successful response.
+
+These rules apply to each response of a streaming RPC.  A protocol that
+needs an authenticated end of stream SHALL send a signed response that marks
+the end, before the error response that ends the RPC.  Its client SHALL
+treat an error response not preceded by the marker as a failure.
+
+.. note::
+
+   Brokers generate error responses, for example when a service is unloaded
+   or a route is lost, and no component can sign them.
+
+   Signatures do not detect a dropped, duplicated, or reordered response in
+   a stream.  A protocol that needs this can number its responses in the
+   signed payload.
+
 Authorization
 -------------
+
+This section applies to signed requests.
 
 After successful verification, the receiver MAY treat the signing userid as
 the authenticated sender of the message.
@@ -622,9 +660,11 @@ A request rejected by verification SHALL receive an RFC 6 error response
 carrying the error number given in `Verification`_.  If *cflag-noresponse* is
 set, the request SHALL be discarded instead, and MAY be logged.
 
-Responses are not signed in this revision, so a client verifies nothing and
-handles every response as in RFC 6.  A client MAY use the *errnum* of an
-error response to select a fallback, including sending the request again in
+A response rejected by verification SHALL fail the RPC with the error number
+given in `Verification`_.
+
+A client SHALL handle an error response as in RFC 6.  It MAY use the
+*errnum* to select a fallback, including sending the request again in
 a form a service accepted before this specification.  Which forms are
 accepted is a matter for the service, as `Verification`_ provides.
 
@@ -716,18 +756,18 @@ Security Considerations
 
 Scope of signatures
   A signature provides sender authentication and integrity of the
-  sender-owned parts of a request.  It provides no confidentiality, and no
-  assurance about routing, delivery, transport header fields, or
-  broker-generated messages such as error responses and disconnect
-  notifications.
+  sender-owned parts of a request or response.  It provides no
+  confidentiality, and no assurance about routing, delivery, transport
+  header fields, or broker-generated messages such as error responses and
+  disconnect notifications.
 
 Unauthenticated responses
-  Responses are not signed, so a client cannot authenticate one, and a
-  forwarder can drop a response, substitute one, or simulate any failure.  A
+  Error responses are not signed, and a client that does not verify
+  responses cannot authenticate any response.  A forwarder can drop a
+  response, replace it with an error response, or end a stream early.  A
   client that acts on an *errnum*, for example by concluding that a service
-  is absent or a rank unreachable, acts on unauthenticated information.  A
-  protocol that needs an authenticated result SHALL carry it end to end
-  itself, for example in a payload signed by the service.
+  is absent or a rank unreachable, acts on unauthenticated information.
+  Signed responses prevent a forged result, not denial of service.
 
 Credential mixing
   The transport credentials of a signed message are controlled by forwarders
@@ -745,9 +785,11 @@ Replay within the signature lifetime
   the signer actually made are accepted, but such a request may be accepted
   more than once.  For example,
   an RFC 42 ``exec`` request could re-run a command, and a ``write`` request
-  could repeat input to a running interactive process.  Protocols that
-  require at-most-once semantics SHALL provide them, for example with
-  identifiers in the signed payload.
+  could repeat input to a running interactive process.  Likewise, identical
+  requests have identical digests, so a captured signed response can answer
+  a later identical request.  Protocols that require at-most-once semantics
+  or fresh responses SHALL provide them, for example with unique identifiers
+  in the request and response payloads.
 
 Destination binding
   A request addressed with *nodeid-any* or *cflag-upstream* leaves the
@@ -785,9 +827,7 @@ Mechanism trust
   The strength of a signature depends on the configured mechanism.  For
   MUNGE, anyone holding the realm key, or with root access on any host
   in the realm, can forge signatures.  The ``none`` mechanism provides no
-  authentication.  It is appropriate where receivers do not require
-  signatures, such as single-user instances and builds without
-  flux-security.
+  authentication, so `Verification`_ rejects it.
 
 Clocks
   Signature lifetimes depend on reasonably synchronized wall clocks across
@@ -815,15 +855,9 @@ raw state.
 #. Amend RFC 42 to accept version 2 message signatures, deprecate its
    in-payload signatures, and carry I/O data in attachments.
 
-#. Decide whether to define signed responses.  Signing them does not
-   authenticate the outcome of an RPC on its own: brokers generate error
-   responses that no component can sign, such as the ENOSYS or EHOSTUNREACH
-   that follows a service being unloaded or its route being lost, so a client
-   must accept unsigned error responses and a forwarder can simulate any
-   failure.  A signed response also needs binding to the request it answers,
-   since a *matchtag* is unique only to a client and is reused.  Consider as
-   well whether streaming RPCs need a protocol-independent response sequence
-   number to detect dropped or reordered responses.
+#. Consider whether streaming RPCs need a protocol-independent sequence
+   number or end marker, as content header extensions, so that each
+   protocol need not provide its own.
 
 References
 **********
