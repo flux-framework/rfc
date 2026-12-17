@@ -48,7 +48,7 @@ following uses:
   The task map does not communicate which tasks are bound to or contained with
   specific *resources* on the node such as cores or GPUs.
 
-A task map can naively represented as a node ID-ordered list of RFC 22 idsets,
+A task map can be naively represented as a node ID-ordered list of RFC 22 idsets,
 with each idset separated by a semicolon.  We use this format when defining
 test vectors and refer to it as the *raw task map*.
 
