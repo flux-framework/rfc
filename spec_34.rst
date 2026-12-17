@@ -48,9 +48,10 @@ following uses:
   The task map does not communicate which tasks are bound to or contained with
   specific *resources* on the node such as cores or GPUs.
 
-A task map can naively represented as a node ID-ordered list of RFC 22 idsets,
-with each idset separated by a semicolon.  We use this format when defining
-test vectors and refer to it as the *raw task map*.
+A task map can be naively represented as a node ID-ordered list of RFC 22
+idsets, with each idset separated by a semicolon. An empty idset indicates a
+node with no tasks. We use this format when defining test vectors and refer to
+it as the *raw task map*.
 
 Goals
 *****
@@ -131,6 +132,16 @@ repeat
   Flux adds the *repeat* element so that map blocks need not be explicitly
   repeated in cyclic distributions.
 
+A node ID of the job's RFC 20 resource set that does not appear in any map
+block has no tasks.
+
+.. note::
+  Since map blocks only describe nodes with tasks, a Flux task map does not
+  encode nodes with no tasks after the last node with tasks. For example, the
+  raw task maps ``0-1;`` and ``0-1`` have the same Flux task map,
+  ``[[0,1,2,1]]``. The number of nodes in the job is known from its resource
+  set.
+
 The following table provides simple examples of Flux task maps
 for common regular task distributions:
 
@@ -207,3 +218,11 @@ Test Vectors
      - [[0,5,2,1],[6,1,2,1],[5,1,2,1],[7,1,2,1]]
    * - 12-15;8-11;4-7;0-3
      - [[3,1,4,1],[2,1,4,1],[1,1,4,1],[0,1,4,1]]
+   * - ;0-1
+     - [[1,1,2,1]]
+   * - 0-1;;2
+     - [[0,1,2,1],[2,1,1,1]]
+   * - 0;;1;2
+     - [[0,1,1,1],[2,2,1,1]]
+   * - 0;;;1
+     - [[0,1,1,1],[3,1,1,1]]
