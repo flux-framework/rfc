@@ -345,6 +345,12 @@ This specification describes a protocol that a program uses to get a
 description of the options, arguments, and subcommands of a Flux command,
 for shell tab completion.
 
+:doc:`spec_56`
+~~~~~~~~~~~~~~
+
+The job manager journal is a streaming RPC that provides the job events
+of all jobs in a single stream.
+
 .. Each file must appear in a toctree
 .. toctree::
    :hidden:
@@ -400,3 +406,4 @@ for shell tab completion.
    spec_52
    spec_53
    spec_54
+   spec_56
