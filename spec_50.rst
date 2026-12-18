@@ -31,6 +31,7 @@ Related Standards
 - :doc:`spec_21`
 - :doc:`spec_22`
 - :doc:`spec_32`
+- :doc:`spec_34`
 - :doc:`spec_41`
 
 Background
@@ -49,7 +50,8 @@ provenance for the execution phase of the job.
 
 Events posted by the execution system itself have no prefix. Event names
 prefixed with ``shell.`` are reserved for events posted by the job shell.
-Such events MAY appear in the execution eventlog and their context
+The ``shell.init`` and ``shell.start`` events are defined below. Other
+such events MAY appear in the execution eventlog and their context
 objects are defined by the job shell implementation.
 
 Events beyond those listed below MAY appear in an execution eventlog.
@@ -99,6 +101,55 @@ Example:
 .. code:: json
 
    {"timestamp":1552593348.088563,"name":"starting"}
+
+Shell.init Event
+================
+
+Every job shell has initialized and registered its job-specific service
+with its broker. The leader (first) job shell SHALL post this event once,
+after a barrier across all job shells. A tool MAY send requests to the
+job shells' services after this event.
+
+The following keys are REQUIRED in the event context object:
+
+service
+   (string) The name of the job-specific service registered by each job
+   shell with its broker, e.g. ``28220-shell-fmenpX365oV``.
+
+leader-rank
+   (integer) The broker rank of the leader job shell.
+
+size
+   (integer) The number of job shells.
+
+Job shell plugins MAY add keys to the context object.
+
+Example:
+
+.. code:: json
+
+   {"timestamp":1552593348.089324,"name":"shell.init","context":{"service":"28220-shell-fmenpX365oV","leader-rank":1046,"size":1}}
+
+Shell.start Event
+=================
+
+Every task of the job has started. The leader job shell SHALL post this
+event once, after a barrier across all job shells. If the ``complete``
+event is posted without a ``shell.start`` event, the job had no running
+tasks.
+
+The following keys are REQUIRED in the event context object:
+
+taskmap
+   (object) An RFC 34 task map of the job's tasks, whose node IDs are
+   job shell ranks, from 0 to one less than the ``size`` of the
+   ``shell.init`` event.
+
+Example:
+
+.. code:: json
+
+   {"timestamp":1552593348.405225,"name":"shell.start","context":{"taskmap":{"version":1,"map":[[0,1,1,1]]}}}
 
 Recoverable Event
 =================
