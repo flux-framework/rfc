@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "execution": {
+    "R_lite": [
+      {
+        "rank": "0",
+        "children": {
+          "core": "0-3"
+        },
+        "slots": [
+          {
+            "label": "task",
+            "count": 2,
+            "core": "0-3"
+          }
+        ]
+      }
+    ],
+    "nodelist": [
+      "host0"
+    ],
+    "nslots": 2,
+    "starttime": 1790596800,
+    "expiration": 1790598600
+  }
+}
