@@ -461,8 +461,7 @@ length in network byte order followed by the item's bytes:
 
 #. The attachment, if *cflag-attachment* is set.
 
-#. The content header, including any extension fields, with *cflag-signed*
-   set.
+#. The content header, including any extension fields.
 
 #. The signature part of the request, if the message is a response.
 
@@ -474,11 +473,6 @@ header SHALL NOT contribute to the message digest.
    Item 5 binds a response to the signed request it answers.  A response
    signed for one request does not verify for another with the same
    content, if the two request signatures differ, as MUNGE signatures do.
-
-.. note::
-
-   Because *cflag-signed* is always set in item 4, a message has the same
-   digest whether or not it is signed.
 
 Signature
 ---------
