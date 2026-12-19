@@ -464,13 +464,16 @@ length in network byte order followed by the item's bytes:
 #. The content header, including any extension fields, with *cflag-signed*
    set.
 
-#. The message digest of the request, if the message is a response.
+#. The signature part of the request, if the message is a response.
 
-The routes, route delimiter, signature, and transport header SHALL NOT
-contribute to the message digest.
+The routes, route delimiter, signature part of the message, and transport
+header SHALL NOT contribute to the message digest.
 
-The service SHALL compute the request digest of item 5 from the request
-as received, and the client SHALL compute it from the request as sent.
+.. note::
+
+   Item 5 binds a response to the signed request it answers.  A response
+   signed for one request does not verify for another with the same
+   content, if the two request signatures differ, as MUNGE signatures do.
 
 .. note::
 
@@ -517,8 +520,8 @@ To sign a message, the sender SHALL:
 #. Construct the topic, payload, attachment, and content header in their
    final form, with *cflag-signed* set in the content header.
 
-#. Compute the message digest, including the digest of the corresponding
-   request if the message is a response.
+#. Compute the message digest, including the signature part of the
+   corresponding request if the message is a response.
 
 #. Create a message-class RFC 39 signature over the digest.
 
@@ -603,7 +606,7 @@ Signed Responses
 A protocol SHALL define whether its service signs successful responses, and
 which signing userid its clients accept.  A client that requires a signed
 response SHALL verify each successful response as in `Verification`_, with
-the digest of the request as sent.
+the signature part of the request as sent.
 
 A service SHALL NOT sign a response to an unsigned request.  A client that
 requires a signed response SHALL sign its request.
@@ -785,11 +788,9 @@ Replay within the signature lifetime
   the signer actually made are accepted, but such a request may be accepted
   more than once.  For example,
   an RFC 42 ``exec`` request could re-run a command, and a ``write`` request
-  could repeat input to a running interactive process.  Likewise, identical
-  requests have identical digests, so a captured signed response can answer
-  a later identical request.  Protocols that require at-most-once semantics
-  or fresh responses SHALL provide them, for example with unique identifiers
-  in the request and response payloads.
+  could repeat input to a running interactive process.  Protocols that
+  require at-most-once semantics SHALL provide them, for example with
+  identifiers in the signed payload.
 
 Destination binding
   A request addressed with *nodeid-any* or *cflag-upstream* leaves the
