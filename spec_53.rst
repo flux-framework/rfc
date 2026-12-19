@@ -846,18 +846,11 @@ raw state.
 #. Define how a version 1 peer is detected and supported by a Flux instance
    that is using version 2 as the default message format.
 
-#. Implement the RFC 39 message class in flux-security, including the
-   handling of each mechanism's replay and expiration errors.
-
 #. Consider binding message-class signatures to the receiver's uid where the
    mechanism supports it, such as MUNGE's uid restriction.
 
 #. Amend RFC 42 to accept version 2 message signatures, deprecate its
    in-payload signatures, and carry I/O data in attachments.
-
-#. Consider whether streaming RPCs need a protocol-independent sequence
-   number or end marker, as content header extensions, so that each
-   protocol need not provide its own.
 
 References
 **********
