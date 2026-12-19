@@ -606,7 +606,12 @@ Signed Responses
 A protocol SHALL define whether its service signs successful responses, and
 which signing userid its clients accept.  A client that requires a signed
 response SHALL verify each successful response as in `Verification`_, with
-the signature part of the request as sent.
+the signature part of the request as sent.  It SHALL reject with EPERM a
+response whose signing userid the protocol does not accept.  It SHALL
+determine the accepted userid as in `Requiring Signatures`_, without
+relying on any forwarder.  It SHOULD reject with EPERM a response whose
+signing userid differs from the transport *userid*, unless the protocol
+explicitly supports forwarded responses.
 
 A service SHALL NOT sign a response to an unsigned request.  A client that
 requires a signed response SHALL sign its request.
