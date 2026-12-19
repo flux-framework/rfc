@@ -544,9 +544,11 @@ described in `Errors`_.
 #. Reject the message with EPROTO if the signature part is not a
    NUL-terminated string.
 
-#. Verify the signature as a message-class RFC 39 signature, and obtain the
+#. Verify the signature as a message-class RFC 39 signature, accepting only
+   mechanisms permitted by the flux-security configuration, and obtain the
    signing userid and the signed digest.  Reject the message with EPERM if
-   verification fails or the mechanism is ``none``.
+   verification fails or the mechanism is ``none``, as RFC 39 requires of a
+   verifier that requires authentication.
 
 #. Reject the message with EPROTO if the signed digest is not 32 bytes.
 
