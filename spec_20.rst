@@ -274,7 +274,9 @@ R Format
     (*string*, OPTIONAL) If provided, a URI whose scheme identifies the
     scheduler that produced the :data:`scheduling` key.  Remaining URI
     components SHALL be interpreted by the named scheduler.  If not
-    provided, a value of ``fluxion`` SHALL be assumed.
+    provided, a value of ``fluxion`` SHALL be assumed.  A scheduler that
+    does not recognize the :data:`writer` SHALL ignore the
+    :data:`scheduling` key.
 
   Remaining scheduler-specific keys SHOULD be ignored by other Flux components.
 
