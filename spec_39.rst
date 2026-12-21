@@ -266,7 +266,7 @@ Verification SHALL consist of the following steps:
   class: its signatures do not expire and may be replayed.  It may be used
   with any class so that a signer need not determine whether its receiver
   requires authentication.  A verifier that does require authentication
-  rejects it by omitting it from the allowed mechanisms.
+  rejects it, for example by omitting it from the allowed mechanisms.
 
 .. note::
   As a reminder, the payload and header components are simply base64 encoded
