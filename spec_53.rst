@@ -254,6 +254,7 @@ integers.
                                     ;   streaming RPC
    cflag-user1      = %x00.00.00.80 ; user defined flag
    cflag-signed     = %x00.00.01.00 ; message has signature part
+   cflag-sign-rep   = %x00.00.02.00 ; request asks for signed responses
 
    ; Transport flags: a bitmask of tflag- values below
    tflags           = 4OCTET
@@ -416,15 +417,16 @@ Request
   The message SHALL set *tflag-route* and include a route delimiter, and MAY
   include routes.  It SHALL include a topic string.  It MAY include a payload
   and attachment.  It MAY set *cflag-upstream*, *cflag-noresponse*, and
-  *cflag-streaming*.  It MAY be signed.  Requests SHALL be routed as in
-  RFC 3, using *nodeid* and *cflag-upstream*.
+  *cflag-streaming*.  It MAY be signed.  It MAY set *cflag-sign-rep* only
+  if it is signed and does not set *cflag-noresponse*.  Requests SHALL be
+  routed as in RFC 3, using *nodeid* and *cflag-upstream*.
 
 Response
   The message SHALL set *tflag-route* and include the route delimiter and
   routes copied from the request.  It SHALL include the topic string and
   *matchtag* copied from the request.  It MAY include a payload and
   attachment.  It SHALL include an *errnum*.  It MAY be signed only if
-  its *errnum* is zero.
+  its *errnum* is zero.  It SHALL NOT set *cflag-sign-rep*.
 
 Event
   The message SHALL NOT set *tflag-route* and SHALL NOT include routes or a
@@ -599,18 +601,27 @@ transport header.
 Signed Responses
 ----------------
 
-A protocol SHALL define whether its service signs successful responses, and
-which signing userid its clients accept.  A client that requires a signed
-response SHALL verify each successful response as in `Verification`_, with
-the signature part of the request as sent.  It SHALL reject with EPERM a
+A client that requires signed responses SHALL sign its request and set
+*cflag-sign-rep*.  A service SHALL sign each successful response to such a
+request.  A service that cannot or will not sign them SHALL reject the
+request with ENOTSUP (95).  A service SHALL NOT sign a response to a request
+that does not set *cflag-sign-rep*.  A receiver SHALL reject with EPROTO a
+request that sets *cflag-sign-rep* and is unsigned or sets
+*cflag-noresponse*.
+
+.. note::
+
+   The request signature covers the flag, so a forwarder cannot add or
+   remove it.
+
+A protocol SHALL define which signing userid its clients accept.  The client
+SHALL verify each successful response as in `Verification`_, with the
+signature part of the request as sent.  It SHALL reject with EPERM a
 response whose signing userid the protocol does not accept.  It SHALL
 determine the accepted userid as in `Requiring Signatures`_, without
 relying on any forwarder.  It SHOULD reject with EPERM a response whose
 signing userid differs from the transport *userid*, unless the protocol
 explicitly supports forwarded responses.
-
-A service SHALL NOT sign a response to an unsigned request.  A client that
-requires a signed response SHALL sign its request.
 
 .. note::
 
@@ -697,8 +708,8 @@ that forwards Flux messages.
   signature and removes none.
 
 - When an implementation derives a response from a request, it SHALL NOT
-  copy the signature part, and SHALL clear *cflag-signed* in the derived
-  response.
+  copy the signature part, *cflag-signed*, or *cflag-sign-rep* to the
+  response.  The response is unsigned until it is signed as in `Signing`_.
 
 Coexistence with Version 1
 ==========================
@@ -734,8 +745,9 @@ property.  The correspondence is:
   control *status* are content header fields, and *userid*, *rolemask*, and
   event *sequence* are transport header fields.
 
-A version 2 message with *cflag-signed* or *cflag-attachment* set, or with
-content header extension fields, has no version 1 equivalent.
+A version 2 message with *cflag-signed*, *cflag-sign-rep*, or
+*cflag-attachment* set, or with content header extension fields, has no
+version 1 equivalent.
 
 Transition
 ----------
