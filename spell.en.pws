@@ -549,4 +549,9 @@ rollout
 representable
 verifier
 verifiers
+gdbmi
+backtrace
+Linaro
+pids
+ptrace
 taskmap

@@ -63,6 +63,7 @@ Table of Contents
 - [52/D-bus Bridge Protocol](spec_52.rst)
 - [53/Flux Message Protocol Version 2](spec_53.rst)
 - [54/Command Line Option Discovery Protocol](spec_54.rst)
+- [55/Job Shell GDB/MI Service](spec_55.rst)
 - [56/Job Manager Journal](spec_56.rst)
 
 Build Instructions
