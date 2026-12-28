@@ -122,7 +122,7 @@ The following constraint operators SHALL be supported
    absent property. A target whose value for the named property cannot be read
    as a number SHALL NOT match. Each comparison operator SHALL take exactly
    one object. To combine comparisons, use and or or. `eq` and `ne` are
-   equivalent of `or(lt, gt)` and `and(le, ge)` respectively.
+   equivalent of `and(le, ge)` and `or(lt, gt)` respectively.
 
 If a constraint operator does not list any ``values``, behavior is operator
 dependent.  The operator may return a match, not a match, or report an error.
